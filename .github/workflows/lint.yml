@@ -31,4 +31,8 @@ jobs:
           go-version: "1.26"
       - uses: golangci/golangci-lint-action@v6
         with:
-          version: latest
+          # "latest" from golangci-lint-action@v6 currently resolves to a
+          # v1.x build made with an older Go toolchain, which refuses to
+          # lint code targeting a newer `go` directive (go.mod here says
+          # 1.26.6) - pin an actual v2 release that supports it.
+          version: v2.12.2
