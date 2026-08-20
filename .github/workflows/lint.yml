@@ -29,10 +29,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26"
-      - uses: golangci/golangci-lint-action@v6
+      - uses: golangci/golangci-lint-action@v7
         with:
-          # "latest" from golangci-lint-action@v6 currently resolves to a
-          # v1.x build made with an older Go toolchain, which refuses to
-          # lint code targeting a newer `go` directive (go.mod here says
-          # 1.26.6) - pin an actual v2 release that supports it.
+          # golangci-lint-action@v6 only supports golangci-lint v1, and its
+          # "latest" resolves to a v1 build made with an older Go toolchain
+          # that refuses to lint code targeting go.mod's 1.26.6 directive -
+          # v7 is required for v2, so pin the v2 release verified locally.
           version: v2.12.2
