@@ -17,10 +17,10 @@ import (
 // code from the API's {"error": "<code>"} body so callers (and the CLI's
 // output layer) can react to specific codes without string-matching.
 type APIError struct {
-	StatusCode   int
-	Code         string
+	StatusCode    int
+	Code          string
 	RequiredScope string
-	Raw          map[string]any
+	Raw           map[string]any
 }
 
 func (e *APIError) Error() string {
@@ -87,7 +87,7 @@ func (c *Client) do(ctx context.Context, method, path string, query url.Values, 
 	if err != nil {
 		return fmt.Errorf("request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode >= 400 {
 		return c.parseError(resp)
@@ -153,7 +153,7 @@ func (c *Client) GetRaw(ctx context.Context, path string, query url.Values) (*ht
 		return nil, fmt.Errorf("request failed: %w", err)
 	}
 	if resp.StatusCode >= 400 {
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		return nil, c.parseError(resp)
 	}
 	return resp, nil

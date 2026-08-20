@@ -8,8 +8,8 @@ type SampleEventSummary struct {
 }
 
 type SampleProvider struct {
-	Provider string                `json:"provider"`
-	Events   []SampleEventSummary  `json:"events"`
+	Provider string               `json:"provider"`
+	Events   []SampleEventSummary `json:"events"`
 }
 
 type CustomSample struct {

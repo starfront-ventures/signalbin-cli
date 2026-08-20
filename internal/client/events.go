@@ -30,7 +30,7 @@ func (c *Client) StreamEvents(ctx context.Context, endpointID, label string, onE
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	reader := bufio.NewReader(resp.Body)
 	var eventName string

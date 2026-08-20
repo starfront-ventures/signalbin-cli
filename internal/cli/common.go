@@ -21,18 +21,21 @@ func printer(cmd *cli.Command) *output.Printer {
 
 // resolveClient builds an API client from --token/--server flags, falling
 // back to SIGNALBIN_TOKEN/SIGNALBIN_SERVER env vars (handled by the flag
-// definitions themselves) and finally the saved config file.
+// definitions themselves) and finally the saved config file. IsSet, not a
+// value comparison, is what distinguishes "flag left at its default" from
+// "user explicitly passed --server matching the default" - the latter must
+// not be silently overridden by a saved config.
 func resolveClient(cmd *cli.Command) (*client.Client, error) {
 	token := cmd.String("token")
 	server := cmd.String("server")
 
-	if token == "" || server == config.DefaultServer {
+	if !cmd.IsSet("token") || !cmd.IsSet("server") {
 		cfg, err := config.Load()
 		if err == nil {
-			if token == "" {
+			if !cmd.IsSet("token") && cfg.Token != "" {
 				token = cfg.Token
 			}
-			if server == config.DefaultServer && cfg.Server != "" {
+			if !cmd.IsSet("server") && cfg.Server != "" {
 				server = cfg.Server
 			}
 		}

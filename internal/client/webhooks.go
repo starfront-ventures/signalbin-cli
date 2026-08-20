@@ -145,7 +145,7 @@ func (c *Client) DownloadFile(ctx context.Context, fileID string, w io.Writer) e
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if _, err := io.Copy(w, resp.Body); err != nil {
 		return fmt.Errorf("stream file: %w", err)
 	}

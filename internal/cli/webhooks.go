@@ -196,16 +196,22 @@ func webhooksDownloadCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-			out := os.Stdout
-			if path := cmd.String("output"); path != "" {
-				f, err := os.Create(path)
-				if err != nil {
-					return err
-				}
-				defer f.Close()
-				out = f
+			path := cmd.String("output")
+			if path == "" {
+				return c.DownloadFile(ctx, fileID, os.Stdout)
 			}
-			return c.DownloadFile(ctx, fileID, out)
+			f, err := os.Create(path)
+			if err != nil {
+				return err
+			}
+			// Check the close error, not just the write error - a failed
+			// flush-on-close means the file on disk may be truncated even
+			// though DownloadFile itself reported success.
+			downloadErr := c.DownloadFile(ctx, fileID, f)
+			if closeErr := f.Close(); closeErr != nil && downloadErr == nil {
+				return closeErr
+			}
+			return downloadErr
 		},
 	}
 }

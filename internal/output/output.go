@@ -38,13 +38,17 @@ func (p *Printer) Table(headers []string, rows [][]string, rowsAsJSON any) error
 		return p.JSONValue(rowsAsJSON)
 	}
 	if len(rows) == 0 {
-		fmt.Fprintln(p.Out, "(none)")
-		return nil
+		_, err := fmt.Fprintln(p.Out, "(none)")
+		return err
 	}
 	tw := tabwriter.NewWriter(p.Out, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(tw, joinTab(headers))
+	if _, err := fmt.Fprintln(tw, joinTab(headers)); err != nil {
+		return err
+	}
 	for _, row := range rows {
-		fmt.Fprintln(tw, joinTab(row))
+		if _, err := fmt.Fprintln(tw, joinTab(row)); err != nil {
+			return err
+		}
 	}
 	return tw.Flush()
 }
@@ -67,7 +71,7 @@ func (p *Printer) Line(format string, args ...any) {
 		_ = p.JSONValue(map[string]string{"message": msg})
 		return
 	}
-	fmt.Fprintln(p.Out, msg)
+	_, _ = fmt.Fprintln(p.Out, msg)
 }
 
 // Value prints v as JSON if p.JSON, otherwise via the given plain-text

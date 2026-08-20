@@ -92,6 +92,6 @@ func Deliver(ctx context.Context, targetURL, method string, headers map[string]s
 	if err != nil {
 		return Result{DurationMs: duration, Err: err}
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	return Result{StatusCode: resp.StatusCode, DurationMs: duration}
 }
