@@ -9,10 +9,11 @@ mock rules, destinations, and webhook history, and forward live webhooks to your
 curl -fsSL https://raw.githubusercontent.com/starfront-ventures/signalbin-cli/main/install.sh | sh
 ```
 
-Installs the latest release to `/usr/local/bin` (falling back to `~/.local/bin` if that isn't
-writable and `sudo` isn't available). Linux and macOS only - Windows users should download a
-binary from the [releases page](https://github.com/starfront-ventures/signalbin-cli/releases)
-instead.
+Installs the latest release to `~/.local/bin`, warning if that directory isn't already on your
+`PATH`. Set `SIGNALBIN_INSTALL_DIR` to install somewhere else, e.g. a system directory like
+`/usr/local/bin` (`sudo` is used automatically if it isn't writable). Linux and macOS only -
+Windows users should download a binary from the
+[releases page](https://github.com/starfront-ventures/signalbin-cli/releases) instead.
 
 Alternatives:
 

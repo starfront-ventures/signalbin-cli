@@ -5,8 +5,9 @@
 #
 # Env overrides:
 #   SIGNALBIN_VERSION      - install a specific tag (e.g. "v0.1.0") instead of the latest
-#   SIGNALBIN_INSTALL_DIR  - install directory (default: /usr/local/bin, falling back to
-#                            ~/.local/bin if that isn't writable and sudo isn't available)
+#   SIGNALBIN_INSTALL_DIR  - install directory (default: ~/.local/bin). Point this at a
+#                            system directory like /usr/local/bin to install there instead;
+#                            sudo is used automatically if that directory isn't writable.
 set -eu
 
 REPO="starfront-ventures/signalbin-cli"
@@ -73,21 +74,18 @@ tar -xzf "$archive"
 [ -f signalbin ] || fail "signalbin binary not found in $archive"
 chmod +x signalbin
 
-install_dir="${SIGNALBIN_INSTALL_DIR:-/usr/local/bin}"
-if [ ! -d "$install_dir" ] || [ ! -w "$install_dir" ]; then
-  if [ "$(id -u)" != "0" ] && command -v sudo >/dev/null 2>&1; then
-    echo "Installing to $install_dir (requires sudo) ..."
-    sudo mkdir -p "$install_dir"
-    sudo mv signalbin "$install_dir/signalbin"
-    echo "Installed $($install_dir/signalbin --version 2>/dev/null || echo signalbin) to $install_dir/signalbin"
-    exit 0
-  fi
-  install_dir="$HOME/.local/bin"
-  mkdir -p "$install_dir"
-  echo "$SIGNALBIN_INSTALL_DIR / /usr/local/bin isn't writable - installing to $install_dir instead."
+install_dir="${SIGNALBIN_INSTALL_DIR:-$HOME/.local/bin}"
+
+if mkdir -p "$install_dir" 2>/dev/null && [ -w "$install_dir" ]; then
+  mv signalbin "$install_dir/signalbin"
+elif command -v sudo >/dev/null 2>&1; then
+  echo "$install_dir isn't writable - installing with sudo ..."
+  sudo mkdir -p "$install_dir"
+  sudo mv signalbin "$install_dir/signalbin"
+else
+  fail "$install_dir isn't writable and sudo isn't available; set SIGNALBIN_INSTALL_DIR to a writable directory"
 fi
 
-mv signalbin "$install_dir/signalbin"
 echo "Installed to $install_dir/signalbin"
 case ":$PATH:" in
   *":$install_dir:"*) ;;
